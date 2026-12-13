@@ -416,8 +416,8 @@ h3{font-size:.9375rem;font-weight:600;color:var(--suave);margin:22px 4px 10px}
 </div>
 <div class="ctl" data-bloq><div><b>Bomba</b></div><label class="sw"><input type="checkbox" data-k="bomba" aria-label="Bomba"><span></span></label></div>
 <div class="ctl" data-bloq><div><b>Aireador</b></div><label class="sw"><input type="checkbox" data-k="aire" aria-label="Aireador"><span></span></label></div>
-<div class="ctl" data-bloq><div><b>Luz de pecera 1</b></div><label class="sw"><input type="checkbox" data-k="luzPecera" aria-label="Luz de pecera 1"><span></span></label></div>
-<div class="ctl" data-bloq><div><b>Luz de pecera 2</b></div><label class="sw"><input type="checkbox" data-k="luzPecera2" aria-label="Luz de pecera 2"><span></span></label></div>
+<div class="ctl" data-bloq><div><b>Luz 1 (suave, plantas y pecera)</b></div><label class="sw"><input type="checkbox" data-k="luzPecera" aria-label="Luz 1 (suave, plantas y pecera)"><span></span></label></div>
+<div class="ctl" data-bloq><div><b>Luz 2 (pecera)</b></div><label class="sw"><input type="checkbox" data-k="luzPecera2" aria-label="Luz 2 (pecera)"><span></span></label></div>
 <div class="ctl" data-bloq><div><b>Luz de plantas</b></div><label class="sw"><input type="checkbox" data-k="luzA" aria-label="Luz de plantas"><span></span></label></div>
 <div class="alim" id="bloque-llenar">
 <button class="boton-alim" id="btn-llenar" type="button">
@@ -452,7 +452,7 @@ const pend = {};
 const val = k => {
 const v = D[k];
 if (!hay(v) || v <= -900) return undefined;
-return k === "nivel" ? v / 10 : Number(v);
+return (k === "nivel" || k === "nivelP") ? v / 10 : Number(v);
 };
 const mostrado = k => (pend[k] && Date.now() < pend[k].hasta) ? pend[k].v : D[k];
 function animar(el, a, dec) {
@@ -484,7 +484,9 @@ est: v => (v < 10 || v > 30) ? "mal" : (v < 18 || v > 26) ? "aviso" : "ok" },
 { grupo: "plantas", k: "hAire", n: "Humedad del aire", u: "%", dec: 0, min: 0, max: 100, ideal: [50, 70],
 est: v => (v < 40 || v > 80) ? "mal" : (v < 50 || v > 70) ? "aviso" : "ok" },
 { grupo: "plantas", k: "suelo", n: "Humedad del suelo", u: "%", dec: 0, min: 0, max: 100, ideal: null,
-est: () => "", txt: v => v < 25 ? "Seco" : v > 75 ? "Muy húmedo" : "Húmedo" }
+est: () => "", txt: v => v < 25 ? "Seco" : v > 75 ? "Muy húmedo" : "Húmedo" },
+{ grupo: "plantas", k: "nivelP", n: "Agua de las plantas", u: "cm", dec: 1, min: 0, max: 25, ideal: [6, 25],
+est: v => v < 3 ? "mal" : v < 6 ? "aviso" : "ok" }
 ];
 const IC = {
 bomba: '<circle cx="12" cy="12" r="8"/><path class="gira" d="M12 4v4M12 16v4M4 12h4M16 12h4"/>',
@@ -496,8 +498,8 @@ const EQUIPOS = [
 { grupo: "agua", k: "bomba", n: "Bomba", i: "bomba" },
 { grupo: "agua", k: "valvula", n: "Electroválvula", i: "valvula" },
 { grupo: "agua", k: "aire", n: "Aireador", i: "aire" },
-{ grupo: "agua", k: "luzPecera", n: "Luz de pecera 1", i: "luz" },
-{ grupo: "agua", k: "luzPecera2", n: "Luz de pecera 2", i: "luz" },
+{ grupo: "agua", k: "luzPecera", n: "Luz 1 (suave, plantas y pecera)", i: "luz" },
+{ grupo: "agua", k: "luzPecera2", n: "Luz 2 (pecera)", i: "luz" },
 { grupo: "plantas", k: "luzA", n: "Luz de plantas", i: "luz" }
 ];
 const HIST = { tAgua: [], ph: [], nivel: [] };
@@ -631,7 +633,7 @@ $("res-lista").innerHTML = "";
 return;
 }
 if (!DEMO && !conectado) lista.push({ n: 2, g: "agua", m: "Se perdió la conexión con el S3." });
-for (const a of (D.al || [])) lista.push({ n: 2, g: /aire|humedad|flujo|vuelve|sifón|suelo|drena/i.test(a) ? "plantas" : "agua", m: a });
+for (const a of (D.al || [])) lista.push({ n: 2, g: /aire|humedad|flujo|vuelve|sifón|suelo|drena|plantas/i.test(a) ? "plantas" : "agua", m: a });
 for (const l of LECTURAS) {
 const v = val(l.k);
 if (!hay(v)) continue;
